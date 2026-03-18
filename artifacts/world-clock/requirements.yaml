@@ -1,0 +1,12 @@
+packages:
+  "framer-motion": "For smooth layout transitions and the pulse/fade animations on the seconds digits"
+  "lucide-react": "For beautiful crisp UI icons (sun/moon, edit, map pins)"
+  "clsx": "Utility for conditionally joining classNames"
+  "tailwind-merge": "Utility for merging tailwind classes without style conflicts"
+
+images: []
+
+notes:
+  - "Using built-in Intl.DateTimeFormat for all timezone and date calculations. No heavy moment/date-fns libraries needed."
+  - "Timezone preferences and custom labels are persisted purely in the browser's localStorage."
+  - "UI is strictly dark mode optimized for a sleek, sophisticated dashboard aesthetic."
