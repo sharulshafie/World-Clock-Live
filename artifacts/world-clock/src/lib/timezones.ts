@@ -32,22 +32,28 @@ export const TIMEZONES = [
   "Australia/Sydney",
   "Australia/Melbourne",
   "Pacific/Auckland",
-  "Pacific/Honolulu"
+  "Pacific/Honolulu",
 ];
 
 export interface ClockConfig {
   id: string;
-  label: string;
   timezone: string;
 }
 
+export function getCityLabel(timezone: string): string {
+  if (timezone === "UTC") return "Universal";
+  const parts = timezone.split("/");
+  const city = parts[parts.length - 1].replace(/_/g, " ");
+  return city;
+}
+
 export const DEFAULT_CLOCKS: ClockConfig[] = [
-  { id: 'clk_1', label: 'Universal', timezone: 'UTC' },
-  { id: 'clk_2', label: 'Headquarters', timezone: 'America/New_York' },
-  { id: 'clk_3', label: 'EMEA Office', timezone: 'Europe/London' },
-  { id: 'clk_4', label: 'APAC Hub', timezone: 'Asia/Tokyo' },
-  { id: 'clk_5', label: 'Oceania', timezone: 'Australia/Sydney' },
-  { id: 'clk_6', label: 'Middle East', timezone: 'Asia/Dubai' },
-  { id: 'clk_7', label: 'Design Team', timezone: 'Europe/Paris' },
-  { id: 'clk_8', label: 'West Coast', timezone: 'America/Los_Angeles' },
+  { id: "clk_1", timezone: "UTC" },
+  { id: "clk_2", timezone: "America/New_York" },
+  { id: "clk_3", timezone: "Europe/London" },
+  { id: "clk_4", timezone: "Asia/Tokyo" },
+  { id: "clk_5", timezone: "Australia/Sydney" },
+  { id: "clk_6", timezone: "Asia/Dubai" },
+  { id: "clk_7", timezone: "Europe/Paris" },
+  { id: "clk_8", timezone: "America/Los_Angeles" },
 ];

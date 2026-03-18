@@ -1,0 +1,71 @@
+Update the existing clock web app with the following changes and constraints:
+
+1. THEME TOGGLE
+- Add a toggle button at the top-right corner of the app.
+- Toggle between:
+  - Dark mode (default)
+  - Light mode
+- Theme must apply globally (background, cards, text, accents).
+- Persist theme preference using localStorage.
+
+2. REMOVE RENAME FEATURE
+- Remove any ability for users to rename time zone boxes.
+- Each box must display:
+  - Time zone name (e.g., "Asia/Kuala_Lumpur")
+  - City label (e.g., "Kuala Lumpur")
+
+3. TIME ZONE BOX IMPROVEMENTS
+Each of the 8 boxes must now include:
+- Time (HH:MM:SS, live updating)
+- Timezone abbreviation (e.g., CET, EDT, KST)
+- Date in format:
+  - "Thu, Mar 19, 2026"
+
+4. DATE COLOR LOGIC
+- Compare each timezone date with the user's local date:
+  - If the timezone date is BEFORE local date → show date text in ORANGE
+  - Otherwise → normal text color
+
+5. CENTER CLOCK (NO CHANGE)
+- Keep the center clock exactly as it is (do not modify format or styling).
+
+6. TIME HANDLING
+- Use a proper timezone library:
+  - Recommended: luxon or dayjs with timezone plugin
+- Ensure accurate:
+  - Time
+  - Date
+  - Timezone abbreviation
+
+7. BAUHAUS UI STYLE (STRICT)
+Apply a Bauhaus-inspired design system:
+- Use:
+  - Bold geometric layout
+  - Flat colors (primary palette: red, blue, yellow, black, white)
+  - Strong contrast
+- Cards:
+  - Solid backgrounds (no glassmorphism, no blur)
+  - Sharp or slightly rounded corners (max rounded-lg)
+- Typography:
+  - Sans-serif, bold for time
+  - Minimal decorative elements
+- Remove:
+  - Glow effects
+  - Gradients
+  - Neumorphism
+- Layout must feel structured, grid-based, and functional
+
+8. RESPONSIVENESS
+- Maintain clean layout on mobile:
+  - Stack sections vertically if needed
+  - Keep center clock dominant
+
+9. CODE QUALITY
+- Use React functional components
+- Clean component separation:
+  - ClockCenter
+  - TimezoneCard
+  - ThemeToggle
+- Keep logic modular and readable
+
+Deliver a fully working updated app with consistent UI and correct timezone handling.
