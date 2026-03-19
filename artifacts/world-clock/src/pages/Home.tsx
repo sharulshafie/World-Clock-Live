@@ -1,35 +1,24 @@
 import React, { useMemo } from "react";
 import { useClocks, useCurrentTime } from "@/hooks/use-clocks";
 import { useTheme } from "@/hooks/use-theme";
-import { useSettings, snapTo15 } from "@/hooks/use-settings";
+import { useSettings } from "@/hooks/use-settings";
 import { CenterClock } from "@/components/CenterClock";
 import { TimezoneCard } from "@/components/TimezoneCard";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { FormatToggle } from "@/components/FormatToggle";
-import { SecondsToggle } from "@/components/SecondsToggle";
 import { TimeShiftSlider } from "@/components/TimeShiftSlider";
 
 export default function Home() {
   useTheme();
   const { clocks, updateClockTimezone } = useClocks();
-  const {
-    timeFormat,
-    toggleFormat,
-    offsetMinutes,
-    setOffsetMinutes,
-    showSeconds,
-    toggleSeconds,
-  } = useSettings();
+  const { timeFormat, toggleFormat, offsetMinutes, setOffsetMinutes } = useSettings();
   const currentTime = useCurrentTime();
 
-  // Time calculation order (per spec):
-  // 1. Real current time
-  // 2. Apply global offset
-  // 3. Snap to nearest 15-minute interval
-  const effectiveTime = useMemo(() => {
-    const shifted = new Date(currentTime.getTime() + offsetMinutes * 60 * 1000);
-    return snapTo15(shifted);
-  }, [currentTime, offsetMinutes]);
+  // Compute the globally-shifted time (used by ALL clocks)
+  const effectiveTime = useMemo(
+    () => new Date(currentTime.getTime() + offsetMinutes * 60 * 1000),
+    [currentTime, offsetMinutes]
+  );
 
   const leftClocks = clocks.slice(0, 4);
   const rightClocks = clocks.slice(4, 8);
@@ -38,7 +27,6 @@ export default function Home() {
     <div className="min-h-screen bg-background text-foreground">
       {/* Top-right controls */}
       <div className="fixed top-4 right-4 z-50 flex items-center gap-2">
-        <SecondsToggle showSeconds={showSeconds} onToggle={toggleSeconds} />
         <FormatToggle timeFormat={timeFormat} onToggle={toggleFormat} />
         <ThemeToggle />
       </div>
@@ -66,7 +54,6 @@ export default function Home() {
                 config={config}
                 effectiveTime={effectiveTime}
                 timeFormat={timeFormat}
-                showSeconds={showSeconds}
                 onUpdateTimezone={updateClockTimezone}
               />
             ))}
@@ -74,11 +61,7 @@ export default function Home() {
 
           {/* Center column: clock + slider */}
           <div className="flex flex-col items-center gap-4 xl:px-6">
-            <CenterClock
-              effectiveTime={effectiveTime}
-              timeFormat={timeFormat}
-              showSeconds={showSeconds}
-            />
+            <CenterClock effectiveTime={effectiveTime} timeFormat={timeFormat} />
             <div className="w-full max-w-sm">
               <TimeShiftSlider
                 offsetMinutes={offsetMinutes}
@@ -94,7 +77,6 @@ export default function Home() {
                 config={config}
                 effectiveTime={effectiveTime}
                 timeFormat={timeFormat}
-                showSeconds={showSeconds}
                 onUpdateTimezone={updateClockTimezone}
               />
             ))}

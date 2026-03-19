@@ -10,7 +10,6 @@ interface TimezoneCardProps {
   config: ClockConfig;
   effectiveTime: Date;
   timeFormat: TimeFormat;
-  showSeconds: boolean;
   onUpdateTimezone: (id: string, timezone: string) => void;
 }
 
@@ -18,10 +17,10 @@ export function TimezoneCard({
   config,
   effectiveTime,
   timeFormat,
-  showSeconds,
   onUpdateTimezone,
 }: TimezoneCardProps) {
   const dt = DateTime.fromJSDate(effectiveTime).setZone(config.timezone);
+  // localDt = effective time in the user's local zone — for date comparison
   const localDt = DateTime.fromJSDate(effectiveTime);
 
   const is12h = timeFormat === "12h";
@@ -32,6 +31,7 @@ export function TimezoneCard({
 
   const dateStr = dt.toFormat("EEE, MMM dd, yyyy");
 
+  // Timezone abbreviation via Intl (accurate for real timezones)
   const abbrFormatter = new Intl.DateTimeFormat("en-US", {
     timeZone: config.timezone,
     timeZoneName: "short",
@@ -39,6 +39,9 @@ export function TimezoneCard({
   const abbrParts = abbrFormatter.formatToParts(effectiveTime);
   const abbr = abbrParts.find((p) => p.type === "timeZoneName")?.value || "";
 
+  // Date color: compare calendar date (YYYY-MM-DD) — NOT milliseconds.
+  // startOf("day") in different TZs gives different UTC ms, so use ISO date strings
+  // which compare correctly as "2026-03-18" < "2026-03-19".
   const tzDate = dt.toISODate();
   const localDate = localDt.toISODate();
   const dateIsBeforeLocal = !!tzDate && !!localDate && tzDate < localDate;
@@ -78,28 +81,22 @@ export function TimezoneCard({
           <span>{hour}</span>
           <span className="text-primary font-light">:</span>
           <span>{minute}</span>
-
-          {showSeconds && (
-            <>
-              <span className="text-muted-foreground font-light">:</span>
-              <div className="flex text-muted-foreground">
-                <span>{second[0]}</span>
-                <AnimatePresence mode="popLayout">
-                  <motion.span
-                    key={second[1]}
-                    initial={{ y: -6, opacity: 0 }}
-                    animate={{ y: 0, opacity: 1 }}
-                    exit={{ y: 6, opacity: 0 }}
-                    transition={{ duration: 0.15 }}
-                    className="inline-block"
-                  >
-                    {second[1]}
-                  </motion.span>
-                </AnimatePresence>
-              </div>
-            </>
-          )}
-
+          <span className="text-muted-foreground font-light">:</span>
+          <div className="flex text-muted-foreground">
+            <span>{second[0]}</span>
+            <AnimatePresence mode="popLayout">
+              <motion.span
+                key={second[1]}
+                initial={{ y: -6, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                exit={{ y: 6, opacity: 0 }}
+                transition={{ duration: 0.15 }}
+                className="inline-block"
+              >
+                {second[1]}
+              </motion.span>
+            </AnimatePresence>
+          </div>
           {ampm && (
             <span className="text-base font-bold text-primary ml-1.5 self-end mb-0.5">
               {ampm}
