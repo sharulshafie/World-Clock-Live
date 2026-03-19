@@ -1,7 +1,7 @@
 import React from "react";
 import { DateTime } from "luxon";
 import { ClockConfig } from "@/lib/timezones";
-import { getCityByTimezone } from "@/lib/cities";
+import { CityEntry } from "@/lib/cities";
 import { cn } from "@/lib/utils";
 import { AnimatePresence, motion } from "framer-motion";
 import { TimeFormat } from "@/hooks/use-settings";
@@ -12,7 +12,7 @@ interface TimezoneCardProps {
   effectiveTime: Date;
   timeFormat: TimeFormat;
   showSeconds: boolean;
-  onUpdateTimezone: (id: string, timezone: string) => void;
+  onUpdateClock: (id: string, timezone: string, city: string, country: string) => void;
 }
 
 export function TimezoneCard({
@@ -20,7 +20,7 @@ export function TimezoneCard({
   effectiveTime,
   timeFormat,
   showSeconds,
-  onUpdateTimezone,
+  onUpdateClock,
 }: TimezoneCardProps) {
   const dt = DateTime.fromJSDate(effectiveTime).setZone(config.timezone);
   const localDt = DateTime.fromJSDate(effectiveTime);
@@ -46,10 +46,9 @@ export function TimezoneCard({
   const localDate = localDt.toISODate();
   const dateIsBeforeLocal = !!tzDate && !!localDate && tzDate < localDate;
 
-  // City + country from our curated database
-  const cityInfo = getCityByTimezone(config.timezone);
-  const cityName = cityInfo?.city ?? config.timezone.split("/").pop()?.replace(/_/g, " ") ?? config.timezone;
-  const countryName = cityInfo?.country ?? config.timezone.split("/")[0];
+  const handleSelect = (entry: CityEntry) => {
+    onUpdateClock(config.id, entry.timezone, entry.city, entry.country);
+  };
 
   return (
     <div className="rounded-md border-2 border-border bg-card text-card-foreground overflow-hidden">
@@ -59,16 +58,21 @@ export function TimezoneCard({
         {/* Card header: location info + selector */}
         <div className="flex items-start justify-between gap-2 mb-3">
           <div className="min-w-0 flex-1">
+            {/* Country — small uppercase */}
             <div className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground truncate">
-              {countryName}
+              {config.country}
             </div>
-            <div className="text-sm font-bold text-foreground mt-0.5 truncate">{cityName}</div>
+            {/* Selected city — bold */}
+            <div className="text-sm font-bold text-foreground mt-0.5 truncate">
+              {config.city}
+            </div>
           </div>
 
           <div className="shrink-0 mt-0.5">
             <TimezoneSelector
               timezone={config.timezone}
-              onSelect={(tz) => onUpdateTimezone(config.id, tz)}
+              city={config.city}
+              onSelect={handleSelect}
             />
           </div>
         </div>

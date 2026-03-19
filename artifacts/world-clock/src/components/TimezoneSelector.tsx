@@ -6,10 +6,11 @@ import { cn } from "@/lib/utils";
 
 interface TimezoneSelectorProps {
   timezone: string;
-  onSelect: (timezone: string) => void;
+  city: string;
+  onSelect: (entry: CityEntry) => void;
 }
 
-export function TimezoneSelector({ timezone, onSelect }: TimezoneSelectorProps) {
+export function TimezoneSelector({ timezone, city, onSelect }: TimezoneSelectorProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<CityEntry[]>([]);
@@ -18,7 +19,7 @@ export function TimezoneSelector({ timezone, onSelect }: TimezoneSelectorProps) 
   const containerRef = useRef<HTMLDivElement>(null);
   const debounceRef = useRef<ReturnType<typeof setTimeout>>();
 
-  // Debounced search
+  // Debounced search — runs on every keystroke
   useEffect(() => {
     clearTimeout(debounceRef.current);
     debounceRef.current = setTimeout(() => {
@@ -28,13 +29,11 @@ export function TimezoneSelector({ timezone, onSelect }: TimezoneSelectorProps) 
     return () => clearTimeout(debounceRef.current);
   }, [query]);
 
-  // Click outside closes dropdown
+  // Click-outside closes dropdown
   useEffect(() => {
     if (!isOpen) return;
     const handler = (e: MouseEvent) => {
-      if (!containerRef.current?.contains(e.target as Node)) {
-        close();
-      }
+      if (!containerRef.current?.contains(e.target as Node)) close();
     };
     document.addEventListener("mousedown", handler);
     return () => document.removeEventListener("mousedown", handler);
@@ -55,8 +54,8 @@ export function TimezoneSelector({ timezone, onSelect }: TimezoneSelectorProps) 
   }, []);
 
   const select = useCallback(
-    (tz: string) => {
-      onSelect(tz);
+    (entry: CityEntry) => {
+      onSelect(entry);
       close();
     },
     [onSelect, close]
@@ -72,11 +71,8 @@ export function TimezoneSelector({ timezone, onSelect }: TimezoneSelectorProps) 
       e.preventDefault();
       setFocusedIndex((i) => Math.max(i - 1, 0));
     } else if (e.key === "Enter") {
-      if (focusedIndex >= 0 && results[focusedIndex]) {
-        select(results[focusedIndex].timezone);
-      } else if (results.length > 0) {
-        select(results[0].timezone);
-      }
+      const target = focusedIndex >= 0 ? results[focusedIndex] : results[0];
+      if (target) select(target);
     }
   };
 
@@ -85,8 +81,8 @@ export function TimezoneSelector({ timezone, onSelect }: TimezoneSelectorProps) 
       <button
         onClick={open}
         className="flex items-center gap-1 text-[10px] font-semibold bg-muted border-2 border-border text-muted-foreground rounded-sm px-2 py-1 cursor-pointer hover:border-primary hover:text-primary transition-colors"
-        aria-label="Search and change timezone"
-        title="Change timezone"
+        aria-label={`Change timezone (currently ${city})`}
+        title="Change city / timezone"
       >
         <Search className="w-2.5 h-2.5 shrink-0" />
         <span>Change</span>
@@ -119,36 +115,37 @@ export function TimezoneSelector({ timezone, onSelect }: TimezoneSelectorProps) 
 
       {/* Results dropdown */}
       {results.length > 0 && (
-        <div className="absolute right-0 top-full mt-1 z-50 w-72 border-2 border-border bg-card overflow-hidden rounded-sm">
+        <div className="absolute right-0 top-full mt-1 z-50 w-80 border-2 border-border bg-card overflow-hidden rounded-sm">
           {results.map((entry, i) => {
-            const dt = DateTime.now().setZone(entry.timezone);
-            const timeStr = dt.toFormat("HH:mm");
+            const timeStr = DateTime.now().setZone(entry.timezone).toFormat("HH:mm");
             const isFocused = i === focusedIndex;
 
             return (
               <button
-                key={`${entry.timezone}-${entry.city}`}
+                key={`${entry.city}-${entry.timezone}`}
                 onMouseDown={(e) => {
                   e.preventDefault();
-                  select(entry.timezone);
+                  select(entry);
                 }}
                 onMouseEnter={() => setFocusedIndex(i)}
                 className={cn(
-                  "w-full flex items-center justify-between px-3 py-2 text-left transition-colors",
+                  "w-full flex items-center justify-between px-3 py-2 text-left transition-colors border-b border-border last:border-b-0",
                   isFocused
                     ? "bg-primary text-primary-foreground"
                     : "text-foreground hover:bg-primary hover:text-primary-foreground"
                 )}
               >
-                <div className="flex flex-col min-w-0">
-                  <span className="text-[12px] font-bold truncate">{entry.city}</span>
+                <div className="flex flex-col min-w-0 flex-1">
+                  <span className="text-[12px] font-bold truncate">
+                    {entry.city}, {entry.country}
+                  </span>
                   <span
                     className={cn(
-                      "text-[10px] truncate",
+                      "text-[10px] font-mono truncate",
                       isFocused ? "text-primary-foreground/70" : "text-muted-foreground"
                     )}
                   >
-                    {entry.country} · {entry.timezone}
+                    {entry.timezone}
                   </span>
                 </div>
                 <span className="font-mono text-[13px] font-bold ml-3 shrink-0 tabular-nums">
@@ -160,11 +157,11 @@ export function TimezoneSelector({ timezone, onSelect }: TimezoneSelectorProps) 
         </div>
       )}
 
-      {/* Empty state */}
-      {query.trim().length > 0 && results.length === 0 && (
-        <div className="absolute right-0 top-full mt-1 z-50 w-72 border-2 border-border bg-card px-3 py-3 rounded-sm">
+      {/* No results */}
+      {query.trim().length >= 2 && results.length === 0 && (
+        <div className="absolute right-0 top-full mt-1 z-50 w-80 border-2 border-border bg-card px-3 py-3 rounded-sm">
           <span className="text-[11px] text-muted-foreground font-medium">
-            No results for "{query}"
+            No cities found for "{query}"
           </span>
         </div>
       )}
