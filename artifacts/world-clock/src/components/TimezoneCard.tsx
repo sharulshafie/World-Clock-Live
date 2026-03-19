@@ -1,10 +1,11 @@
 import React from "react";
 import { DateTime } from "luxon";
-import { ClockConfig, TIMEZONES, getCityLabel } from "@/lib/timezones";
+import { ClockConfig } from "@/lib/timezones";
+import { getCityByTimezone } from "@/lib/cities";
 import { cn } from "@/lib/utils";
 import { AnimatePresence, motion } from "framer-motion";
-import { ChevronDown } from "lucide-react";
 import { TimeFormat } from "@/hooks/use-settings";
+import { TimezoneSelector } from "@/components/TimezoneSelector";
 
 interface TimezoneCardProps {
   config: ClockConfig;
@@ -32,6 +33,7 @@ export function TimezoneCard({
 
   const dateStr = dt.toFormat("EEE, MMM dd, yyyy");
 
+  // DST-aware abbreviation via Intl API
   const abbrFormatter = new Intl.DateTimeFormat("en-US", {
     timeZone: config.timezone,
     timeZoneName: "short",
@@ -39,42 +41,39 @@ export function TimezoneCard({
   const abbrParts = abbrFormatter.formatToParts(effectiveTime);
   const abbr = abbrParts.find((p) => p.type === "timeZoneName")?.value || "";
 
-  // Compare calendar dates (YYYY-MM-DD strings), not milliseconds
+  // Compare calendar dates only (YYYY-MM-DD string comparison)
   const tzDate = dt.toISODate();
   const localDate = localDt.toISODate();
   const dateIsBeforeLocal = !!tzDate && !!localDate && tzDate < localDate;
 
-  const cityLabel = getCityLabel(config.timezone);
+  // City + country from our curated database
+  const cityInfo = getCityByTimezone(config.timezone);
+  const cityName = cityInfo?.city ?? config.timezone.split("/").pop()?.replace(/_/g, " ") ?? config.timezone;
+  const countryName = cityInfo?.country ?? config.timezone.split("/")[0];
 
   return (
     <div className="rounded-md border-2 border-border bg-card text-card-foreground overflow-hidden">
       <div className="h-[3px] bg-primary" />
 
       <div className="p-4">
+        {/* Card header: location info + selector */}
         <div className="flex items-start justify-between gap-2 mb-3">
           <div className="min-w-0 flex-1">
             <div className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground truncate">
-              {config.timezone.replace(/_/g, " ")}
+              {countryName}
             </div>
-            <div className="text-sm font-bold text-foreground mt-0.5 truncate">{cityLabel}</div>
+            <div className="text-sm font-bold text-foreground mt-0.5 truncate">{cityName}</div>
           </div>
 
-          <div className="relative shrink-0">
-            <select
-              value={config.timezone}
-              onChange={(e) => onUpdateTimezone(config.id, e.target.value)}
-              className="appearance-none text-[11px] font-medium bg-muted border-2 border-border text-foreground rounded-sm pl-2 pr-6 py-1 cursor-pointer focus:outline-none focus:border-primary transition-colors"
-            >
-              {TIMEZONES.map((tz) => (
-                <option key={tz} value={tz} className="bg-card text-foreground">
-                  {tz.replace(/_/g, " ")}
-                </option>
-              ))}
-            </select>
-            <ChevronDown className="absolute right-1.5 top-1/2 -translate-y-1/2 w-3 h-3 text-muted-foreground pointer-events-none" />
+          <div className="shrink-0 mt-0.5">
+            <TimezoneSelector
+              timezone={config.timezone}
+              onSelect={(tz) => onUpdateTimezone(config.id, tz)}
+            />
           </div>
         </div>
 
+        {/* Time display */}
         <div className="font-mono text-3xl sm:text-4xl font-bold tracking-tight text-foreground flex items-baseline select-none gap-0.5">
           <span>{hour}</span>
           <span className="text-primary font-light">:</span>
@@ -108,6 +107,7 @@ export function TimezoneCard({
           )}
         </div>
 
+        {/* Footer: abbreviation badge + date */}
         <div className="flex items-center justify-between mt-3">
           <span className="text-[11px] font-bold bg-primary text-primary-foreground px-2 py-0.5 rounded-sm tracking-wide">
             {abbr}

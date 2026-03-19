@@ -1,0 +1,113 @@
+Upgrade the timezone selection system with a more advanced, user-friendly implementation while preserving the existing Bauhaus UI design.
+
+---
+
+13. TIMEZONE SELECTION (IANA + GEONAMES MAPPING)
+
+- Use IANA timezone identifiers as the core system:
+  
+  - Example: "Asia/Kuala_Lumpur"
+
+- Map each timezone to a human-readable city + country using GeoNames:
+  
+  - Example:
+    - "Asia/Kuala_Lumpur" → "Melaka, Malaysia"
+
+- Display format inside each timezone card:
+  
+  - City, Country
+  - Timezone abbreviation (e.g., MYT, CET, EDT)
+
+---
+
+14. SEARCHABLE TIMEZONE SELECTOR (TYPEAHEAD)
+
+- Replace basic dropdown with searchable input (autocomplete)
+
+- Behavior:
+  
+  - User types city name (e.g., "Melaka", "Tokyo", "Paris")
+  - Show matching results dynamically
+  - Results must include:
+    - City name
+    - Country
+    - Timezone
+
+- Example result:
+  
+  - Melaka, Malaysia — Asia/Kuala_Lumpur
+  - Tokyo, Japan — Asia/Tokyo
+
+---
+
+15. DISPLAY TIME IN SEARCH RESULTS
+
+- Each search result must also show:
+  
+  - Current time of that location (live or near real-time)
+
+- Format:
+  
+  - City, Country — Time (HH:MM)
+
+- Ensure:
+  
+  - Time respects:
+    - Timezone
+    - DST (Daylight Saving Time)
+
+---
+
+16. DST HANDLING (CRITICAL)
+
+- Use a proper library (luxon or dayjs timezone plugin)
+- Ensure:
+  - Automatic DST adjustment
+  - Correct timezone abbreviations (e.g., EST vs EDT)
+
+---
+
+17. SELECTION BEHAVIOR
+
+- When user selects a result:
+  
+  - Assign timezone to the selected card
+  - Immediately update:
+    - Time
+    - Date
+    - Abbreviation
+
+- Persist selection using localStorage
+
+---
+
+18. PERFORMANCE + UX RULES
+
+- Debounce search input (200–300ms)
+- Limit results (e.g., top 5–10 matches)
+- No lag when typing
+
+---
+
+19. UI CONSISTENCY (STRICT)
+
+- Search input + dropdown must follow:
+  
+  - Flat Bauhaus style
+  - Strong borders (2px)
+  - No shadows / no gradients
+
+- Dropdown results:
+  
+  - Clean list
+  - Clear hover state (blue highlight)
+
+---
+
+Deliver a fully working timezone selection system with:
+
+- IANA-based accuracy
+- GeoNames city mapping
+- Fast searchable UI
+- Correct DST handling
+- Clean Bauhaus-consistent design
