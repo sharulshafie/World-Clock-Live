@@ -1,21 +1,35 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { useClocks, useCurrentTime } from "@/hooks/use-clocks";
 import { useTheme } from "@/hooks/use-theme";
+import { useSettings } from "@/hooks/use-settings";
 import { CenterClock } from "@/components/CenterClock";
 import { TimezoneCard } from "@/components/TimezoneCard";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { FormatToggle } from "@/components/FormatToggle";
+import { TimeShiftSlider } from "@/components/TimeShiftSlider";
 
 export default function Home() {
   useTheme();
   const { clocks, updateClockTimezone } = useClocks();
+  const { timeFormat, toggleFormat, offsetMinutes, setOffsetMinutes } = useSettings();
   const currentTime = useCurrentTime();
+
+  // Compute the globally-shifted time (used by ALL clocks)
+  const effectiveTime = useMemo(
+    () => new Date(currentTime.getTime() + offsetMinutes * 60 * 1000),
+    [currentTime, offsetMinutes]
+  );
 
   const leftClocks = clocks.slice(0, 4);
   const rightClocks = clocks.slice(4, 8);
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <ThemeToggle />
+      {/* Top-right controls */}
+      <div className="fixed top-4 right-4 z-50 flex items-center gap-2">
+        <FormatToggle timeFormat={timeFormat} onToggle={toggleFormat} />
+        <ThemeToggle />
+      </div>
 
       <div className="w-full max-w-[1800px] mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-12">
         <header className="mb-8">
@@ -32,20 +46,28 @@ export default function Home() {
           <div className="mt-3 h-[2px] bg-border w-full" />
         </header>
 
-        <main className="grid grid-cols-1 xl:grid-cols-[1fr_auto_1fr] gap-6 lg:gap-10 items-center">
+        <main className="grid grid-cols-1 xl:grid-cols-[1fr_auto_1fr] gap-6 lg:gap-10 items-start">
           <div className="flex flex-col gap-3">
             {leftClocks.map((config) => (
               <TimezoneCard
                 key={config.id}
                 config={config}
-                currentTime={currentTime}
+                effectiveTime={effectiveTime}
+                timeFormat={timeFormat}
                 onUpdateTimezone={updateClockTimezone}
               />
             ))}
           </div>
 
-          <div className="flex justify-center xl:px-6">
-            <CenterClock currentTime={currentTime} />
+          {/* Center column: clock + slider */}
+          <div className="flex flex-col items-center gap-4 xl:px-6">
+            <CenterClock effectiveTime={effectiveTime} timeFormat={timeFormat} />
+            <div className="w-full max-w-sm">
+              <TimeShiftSlider
+                offsetMinutes={offsetMinutes}
+                onChange={setOffsetMinutes}
+              />
+            </div>
           </div>
 
           <div className="flex flex-col gap-3">
@@ -53,7 +75,8 @@ export default function Home() {
               <TimezoneCard
                 key={config.id}
                 config={config}
-                currentTime={currentTime}
+                effectiveTime={effectiveTime}
+                timeFormat={timeFormat}
                 onUpdateTimezone={updateClockTimezone}
               />
             ))}

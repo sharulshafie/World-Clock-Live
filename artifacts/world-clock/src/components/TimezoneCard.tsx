@@ -4,32 +4,47 @@ import { ClockConfig, TIMEZONES, getCityLabel } from "@/lib/timezones";
 import { cn } from "@/lib/utils";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown } from "lucide-react";
+import { TimeFormat } from "@/hooks/use-settings";
 
 interface TimezoneCardProps {
   config: ClockConfig;
-  currentTime: Date;
+  effectiveTime: Date;
+  timeFormat: TimeFormat;
   onUpdateTimezone: (id: string, timezone: string) => void;
 }
 
-export function TimezoneCard({ config, currentTime, onUpdateTimezone }: TimezoneCardProps) {
-  const dt = DateTime.fromJSDate(currentTime).setZone(config.timezone);
-  const localDt = DateTime.fromJSDate(currentTime);
+export function TimezoneCard({
+  config,
+  effectiveTime,
+  timeFormat,
+  onUpdateTimezone,
+}: TimezoneCardProps) {
+  const dt = DateTime.fromJSDate(effectiveTime).setZone(config.timezone);
+  // localDt = effective time in the user's local zone — for date comparison
+  const localDt = DateTime.fromJSDate(effectiveTime);
 
-  const hour = dt.toFormat("HH");
+  const is12h = timeFormat === "12h";
+  const hour = dt.toFormat(is12h ? "hh" : "HH");
   const minute = dt.toFormat("mm");
   const second = dt.toFormat("ss");
+  const ampm = is12h ? dt.toFormat("a").toUpperCase() : null;
+
   const dateStr = dt.toFormat("EEE, MMM dd, yyyy");
 
+  // Timezone abbreviation via Intl (accurate for real timezones)
   const abbrFormatter = new Intl.DateTimeFormat("en-US", {
     timeZone: config.timezone,
     timeZoneName: "short",
   });
-  const abbrParts = abbrFormatter.formatToParts(currentTime);
+  const abbrParts = abbrFormatter.formatToParts(effectiveTime);
   const abbr = abbrParts.find((p) => p.type === "timeZoneName")?.value || "";
 
-  const tzDay = dt.startOf("day").toMillis();
-  const localDay = localDt.startOf("day").toMillis();
-  const dateIsBeforeLocal = tzDay < localDay;
+  // Date color: compare calendar date (YYYY-MM-DD) — NOT milliseconds.
+  // startOf("day") in different TZs gives different UTC ms, so use ISO date strings
+  // which compare correctly as "2026-03-18" < "2026-03-19".
+  const tzDate = dt.toISODate();
+  const localDate = localDt.toISODate();
+  const dateIsBeforeLocal = !!tzDate && !!localDate && tzDate < localDate;
 
   const cityLabel = getCityLabel(config.timezone);
 
@@ -62,11 +77,11 @@ export function TimezoneCard({ config, currentTime, onUpdateTimezone }: Timezone
           </div>
         </div>
 
-        <div className="font-mono text-3xl sm:text-4xl font-bold tracking-tight text-foreground flex items-baseline select-none">
+        <div className="font-mono text-3xl sm:text-4xl font-bold tracking-tight text-foreground flex items-baseline select-none gap-0.5">
           <span>{hour}</span>
-          <span className="text-primary mx-0.5 font-light">:</span>
+          <span className="text-primary font-light">:</span>
           <span>{minute}</span>
-          <span className="text-muted-foreground mx-0.5 font-light">:</span>
+          <span className="text-muted-foreground font-light">:</span>
           <div className="flex text-muted-foreground">
             <span>{second[0]}</span>
             <AnimatePresence mode="popLayout">
@@ -82,6 +97,11 @@ export function TimezoneCard({ config, currentTime, onUpdateTimezone }: Timezone
               </motion.span>
             </AnimatePresence>
           </div>
+          {ampm && (
+            <span className="text-base font-bold text-primary ml-1.5 self-end mb-0.5">
+              {ampm}
+            </span>
+          )}
         </div>
 
         <div className="flex items-center justify-between mt-3">

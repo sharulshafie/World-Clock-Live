@@ -1,31 +1,43 @@
 import React from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { extractTimeParts } from "@/lib/utils";
+import { DateTime } from "luxon";
 import { Globe } from "lucide-react";
+import { TimeFormat } from "@/hooks/use-settings";
 
 interface CenterClockProps {
-  currentTime: Date;
+  effectiveTime: Date;
+  timeFormat: TimeFormat;
 }
 
-export function CenterClock({ currentTime }: CenterClockProps) {
+export function CenterClock({ effectiveTime, timeFormat }: CenterClockProps) {
   const localTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  const { hour, minute, second, offset } = extractTimeParts(currentTime);
+  const dt = DateTime.fromJSDate(effectiveTime).setZone(localTimezone);
 
-  const dateFormatter = new Intl.DateTimeFormat("en-US", {
-    weekday: "long",
-    month: "long",
-    day: "numeric",
-    year: "numeric",
+  const is12h = timeFormat === "12h";
+  const hour = dt.toFormat(is12h ? "hh" : "HH");
+  const minute = dt.toFormat("mm");
+  const second = dt.toFormat("ss");
+  const ampm = is12h ? dt.toFormat("a").toUpperCase() : null;
+
+  const abbrFormatter = new Intl.DateTimeFormat("en-US", {
+    timeZone: localTimezone,
+    timeZoneName: "shortOffset",
   });
+  const abbrParts = abbrFormatter.formatToParts(effectiveTime);
+  let offsetStr = abbrParts.find((p) => p.type === "timeZoneName")?.value || "";
+  if (offsetStr === "GMT") offsetStr = "UTC+0";
+  offsetStr = offsetStr.replace("GMT", "UTC");
+
+  const dateStr = dt.toFormat("EEEE, MMMM d, yyyy");
 
   return (
-    <div className="w-full flex flex-col items-center justify-center gap-6 py-8">
+    <div className="w-full flex flex-col items-center justify-center gap-5 py-8">
       <div className="flex items-center gap-2 px-4 py-2 border-2 border-border bg-card text-foreground text-sm font-medium rounded-md">
         <Globe className="w-4 h-4 text-primary shrink-0" />
         <span className="font-semibold">Local Time</span>
-        <span className="text-border mx-1 select-none">|</span>
+        <span className="text-muted-foreground mx-1 select-none">|</span>
         <span className="text-muted-foreground text-xs">
-          {localTimezone.replace(/_/g, " ")} ({offset})
+          {localTimezone.replace(/_/g, " ")} ({offsetStr})
         </span>
       </div>
 
@@ -51,10 +63,15 @@ export function CenterClock({ currentTime }: CenterClockProps) {
             </motion.span>
           </AnimatePresence>
         </div>
+        {ampm && (
+          <span className="text-[2rem] sm:text-[3rem] lg:text-[4rem] text-primary font-bold ml-3 translate-y-2 sm:translate-y-4">
+            {ampm}
+          </span>
+        )}
       </div>
 
       <div className="text-lg sm:text-xl text-muted-foreground font-light tracking-wide">
-        {dateFormatter.format(currentTime)}
+        {dateStr}
       </div>
     </div>
   );

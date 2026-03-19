@@ -263,6 +263,51 @@
   }
 }
 
+/* =====================
+   Range slider — Bauhaus flat style
+   ===================== */
+.world-clock-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 3px;
+  background: hsl(var(--border));
+  outline: none;
+  border: none;
+  border-radius: 0;
+}
+
+.world-clock-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  background: hsl(var(--primary));
+  border: 2px solid hsl(var(--foreground));
+  border-radius: 0;
+  cursor: pointer;
+}
+
+.world-clock-slider::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  background: hsl(var(--primary));
+  border: 2px solid hsl(var(--foreground));
+  border-radius: 0;
+  cursor: pointer;
+}
+
+.world-clock-slider::-webkit-slider-runnable-track {
+  height: 3px;
+  background: hsl(var(--border));
+  border-radius: 0;
+}
+
+.world-clock-slider::-moz-range-track {
+  height: 3px;
+  background: hsl(var(--border));
+  border-radius: 0;
+}
+
 @layer utilities {
   input[type="search"]::-webkit-search-cancel-button {
     @apply hidden;

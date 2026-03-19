@@ -1,0 +1,132 @@
+Enhance the existing Bauhaus-style world clock app with the following features while strictly preserving the current design system (no visual regression allowed):
+
+---
+
+1. TIME FORMAT TOGGLE (12H / 24H)
+
+- Add a toggle at the top-right (near theme toggle)
+- Switch between:
+  - 12-hour format (with AM/PM)
+  - 24-hour format
+- Apply globally to:
+  - Center clock
+  - All timezone cards
+- Persist using localStorage
+
+---
+
+2. GLOBAL TIME SHIFT SLIDER (CRITICAL FEATURE)
+
+- Add a horizontal slider below the center date
+
+- Purpose:
+  
+  - Shift ALL clocks globally (like Savvy Time)
+
+- Behavior:
+  
+  - Range: -12 hours to +12 hours
+  - Step: 15 minutes
+  - Default: 0 (real-time)
+
+- When adjusted:
+  
+  - All clocks (center + timezone cards) must reflect shifted time
+  - Dates must update accordingly
+
+- Display:
+  
+  - Show offset clearly:
+    - Examples: "+2h 30m", "-1h 15m", "0h"
+
+- UI rules:
+  
+  - Flat design
+  - Same border system
+  - No glow / gradient / shadow
+
+---
+
+3. DATE COLOR LOGIC (STRICT FIX)
+
+- Rule:
+  
+  - If timezone date is BEFORE user's local date → ORANGE
+  - Otherwise → default color
+
+- IMPORTANT:
+  
+  - Compare DATE ONLY (ignore time completely)
+  - Normalize both dates to start of day before comparing
+
+- Example:
+  
+  - Local: Mar 19
+  - Tokyo: Mar 19 → normal
+  - New York: Mar 18 → ORANGE
+
+---
+
+4. DATE FORMAT (ENFORCE)
+
+- Format:
+  - "Thu, Mar 19, 2026"
+- Apply to all timezone cards
+- Center clock date remains unchanged
+
+---
+
+5. TIME CALCULATION (CRITICAL)
+
+- All calculations must include:
+  
+  - Selected timezone
+  - Global time offset (including minutes)
+
+- Use:
+  
+  - luxon OR dayjs with timezone plugin
+
+- Ensure:
+  
+  - Accurate time
+  - Accurate date rollover (especially with +/- offset)
+
+---
+
+6. UI CONSISTENCY (DO NOT BREAK DESIGN)
+
+- Maintain:
+  
+  - Bauhaus style
+  - Flat surfaces
+  - Strong borders
+  - No decorative effects
+
+- Slider + toggle must match:
+  
+  - Same typography
+  - Same border thickness
+  - Same spacing system
+
+---
+
+7. STATE MANAGEMENT
+
+- Add global states:
+  
+  - timeFormat (12h / 24h)
+  - globalTimeOffset (in minutes)
+
+- Ensure:
+  
+  - Clean logic
+  - No duplication across components
+
+---
+
+Deliver a fully working update with:
+
+- Accurate 15-minute time shifting
+- Correct date coloring logic
+- Clean, consistent UI
