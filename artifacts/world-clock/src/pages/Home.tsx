@@ -1,25 +1,59 @@
-import React, { useMemo } from "react";
+import React, { useState, useMemo, useCallback } from "react";
 import { useClocks, useCurrentTime } from "@/hooks/use-clocks";
 import { useTheme } from "@/hooks/use-theme";
-import { useSettings } from "@/hooks/use-settings";
+import { useSettings, snapToNearest15 } from "@/hooks/use-settings";
 import { CenterClock } from "@/components/CenterClock";
 import { TimezoneCard } from "@/components/TimezoneCard";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { FormatToggle } from "@/components/FormatToggle";
+import { SecondsToggle } from "@/components/SecondsToggle";
 import { TimeShiftSlider } from "@/components/TimeShiftSlider";
 
 export default function Home() {
   useTheme();
   const { clocks, updateClockTimezone } = useClocks();
-  const { timeFormat, toggleFormat, offsetMinutes, setOffsetMinutes } = useSettings();
+  const {
+    timeFormat, toggleFormat,
+    offsetMinutes, setOffsetMinutes,
+    showSeconds, toggleSeconds,
+  } = useSettings();
+
+  // Live ticking clock (always running)
   const currentTime = useCurrentTime();
 
-  // Compute the globally-shifted time (used by ALL clocks)
-  const effectiveTime = useMemo(
-    () => new Date(currentTime.getTime() + offsetMinutes * 60 * 1000),
-    [currentTime, offsetMinutes]
-  );
+  // Frozen base: non-null when in offset mode (slider has been touched)
+  // null = live mode (ticks with currentTime)
+  const [frozenBaseTime, setFrozenBaseTime] = useState<Date | null>(() => {
+    // If offset was persisted, start frozen at current time snapped to 15-min
+    return offsetMinutes !== 0 ? snapToNearest15(new Date()) : null;
+  });
 
+  // effectiveTime: what all clocks display
+  const effectiveTime = useMemo(() => {
+    const base = frozenBaseTime ?? currentTime;
+    return new Date(base.getTime() + offsetMinutes * 60 * 1000);
+  }, [frozenBaseTime, currentTime, offsetMinutes]);
+
+  // Called when user first touches/clicks the slider
+  const handleSliderDragStart = useCallback(() => {
+    if (!frozenBaseTime) {
+      // Snap current real time to nearest 15-min, then freeze it
+      setFrozenBaseTime(snapToNearest15(currentTime));
+    }
+  }, [frozenBaseTime, currentTime]);
+
+  // Called when slider value changes (while dragging)
+  const handleSliderChange = useCallback((minutes: number) => {
+    setOffsetMinutes(minutes);
+  }, [setOffsetMinutes]);
+
+  // Reset: clear offset AND unfreeze (resume live ticking)
+  const handleSliderReset = useCallback(() => {
+    setOffsetMinutes(0);
+    setFrozenBaseTime(null);
+  }, [setOffsetMinutes]);
+
+  const isFrozen = frozenBaseTime !== null;
   const leftClocks = clocks.slice(0, 4);
   const rightClocks = clocks.slice(4, 8);
 
@@ -27,6 +61,7 @@ export default function Home() {
     <div className="min-h-screen bg-background text-foreground">
       {/* Top-right controls */}
       <div className="fixed top-4 right-4 z-50 flex items-center gap-2">
+        <SecondsToggle showSeconds={showSeconds} onToggle={toggleSeconds} />
         <FormatToggle timeFormat={timeFormat} onToggle={toggleFormat} />
         <ThemeToggle />
       </div>
@@ -54,6 +89,7 @@ export default function Home() {
                 config={config}
                 effectiveTime={effectiveTime}
                 timeFormat={timeFormat}
+                showSeconds={showSeconds}
                 onUpdateTimezone={updateClockTimezone}
               />
             ))}
@@ -61,11 +97,18 @@ export default function Home() {
 
           {/* Center column: clock + slider */}
           <div className="flex flex-col items-center gap-4 xl:px-6">
-            <CenterClock effectiveTime={effectiveTime} timeFormat={timeFormat} />
+            <CenterClock
+              effectiveTime={effectiveTime}
+              timeFormat={timeFormat}
+              showSeconds={showSeconds}
+            />
             <div className="w-full max-w-sm">
               <TimeShiftSlider
                 offsetMinutes={offsetMinutes}
-                onChange={setOffsetMinutes}
+                isFrozen={isFrozen}
+                onChange={handleSliderChange}
+                onDragStart={handleSliderDragStart}
+                onReset={handleSliderReset}
               />
             </div>
           </div>
@@ -77,6 +120,7 @@ export default function Home() {
                 config={config}
                 effectiveTime={effectiveTime}
                 timeFormat={timeFormat}
+                showSeconds={showSeconds}
                 onUpdateTimezone={updateClockTimezone}
               />
             ))}
@@ -90,7 +134,7 @@ export default function Home() {
             <div className="w-3 h-3 bg-[#FFD60A]" />
           </div>
           <span className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
-            Live · Updates every second
+            {isFrozen ? "Paused · Time Shift Active" : "Live · Updates every second"}
           </span>
         </footer>
       </div>

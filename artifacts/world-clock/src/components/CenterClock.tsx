@@ -7,9 +7,10 @@ import { TimeFormat } from "@/hooks/use-settings";
 interface CenterClockProps {
   effectiveTime: Date;
   timeFormat: TimeFormat;
+  showSeconds: boolean;
 }
 
-export function CenterClock({ effectiveTime, timeFormat }: CenterClockProps) {
+export function CenterClock({ effectiveTime, timeFormat, showSeconds }: CenterClockProps) {
   const localTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
   const dt = DateTime.fromJSDate(effectiveTime).setZone(localTimezone);
 
@@ -47,22 +48,28 @@ export function CenterClock({ effectiveTime, timeFormat }: CenterClockProps) {
         <span className="text-primary mx-1 sm:mx-2 -translate-y-2 font-light">:</span>
         <span>{minute[0]}</span>
         <span>{minute[1]}</span>
-        <span className="text-primary mx-1 sm:mx-2 -translate-y-2 font-light">:</span>
-        <div className="flex text-muted-foreground">
-          <span>{second[0]}</span>
-          <AnimatePresence mode="popLayout">
-            <motion.span
-              key={second[1]}
-              initial={{ y: -12, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              exit={{ y: 12, opacity: 0 }}
-              transition={{ duration: 0.15, ease: "easeOut" }}
-              className="inline-block"
-            >
-              {second[1]}
-            </motion.span>
-          </AnimatePresence>
-        </div>
+
+        {showSeconds && (
+          <>
+            <span className="text-primary mx-1 sm:mx-2 -translate-y-2 font-light">:</span>
+            <div className="flex text-muted-foreground">
+              <span>{second[0]}</span>
+              <AnimatePresence mode="popLayout">
+                <motion.span
+                  key={second[1]}
+                  initial={{ y: -12, opacity: 0 }}
+                  animate={{ y: 0, opacity: 1 }}
+                  exit={{ y: 12, opacity: 0 }}
+                  transition={{ duration: 0.15, ease: "easeOut" }}
+                  className="inline-block"
+                >
+                  {second[1]}
+                </motion.span>
+              </AnimatePresence>
+            </div>
+          </>
+        )}
+
         {ampm && (
           <span className="text-[2rem] sm:text-[3rem] lg:text-[4rem] text-primary font-bold ml-3 translate-y-2 sm:translate-y-4">
             {ampm}

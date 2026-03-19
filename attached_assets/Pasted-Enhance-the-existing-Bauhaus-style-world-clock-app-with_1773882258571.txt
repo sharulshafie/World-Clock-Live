@@ -1,0 +1,110 @@
+Enhance the existing Bauhaus-style world clock app with the following behavioral updates while strictly preserving the current design system:
+
+---
+
+9. TOGGLE SECONDS VISIBILITY
+
+- Add a toggle button at the top-right (next to theme + 12/24 toggle)
+
+- Function:
+  
+  - Enable / Disable seconds globally
+
+- Behavior:
+  
+  - ON:
+    - Show time as HH:MM:SS
+  - OFF:
+    - Show time as HH:MM only (no seconds anywhere)
+
+- Apply to:
+  
+  - Center clock
+  - All timezone cards
+
+- Persist using localStorage
+
+---
+
+10. SLIDER INTERACTION (SNAP + CONTROLLED TIME)
+
+- When user interacts with the time shift slider:
+  
+  A. SNAP LOGIC (CRITICAL)
+  
+  - Time must snap to 15-minute intervals:
+    - :00, :15, :30, :45
+  - Example:
+    - Current real time: 8:49
+    - On interaction → becomes:
+      - 9:00 → 9:15 → 9:30 → etc
+  
+  B. FREEZE REAL-TIME DURING INTERACTION
+  
+  - While user is dragging or adjusting slider:
+    - Stop real-time ticking
+    - Time should NOT continue updating per second
+  
+  C. OFFSET-BASED TIME CONTROL
+  
+  - Time shown = (base time + snapped offset)
+  - Offset must align with 15-minute steps only
+  
+  D. RESUME REAL-TIME
+  
+  - When:
+    - User clicks "Reset to Current Time"
+  - Then:
+    - Resume live ticking (per second if enabled)
+
+---
+
+11. TIME CALCULATION RULE (IMPORTANT)
+
+- Maintain two modes:
+  
+  1. REAL-TIME MODE
+     
+     - Clock updates every second
+  
+  2. OFFSET MODE (slider active)
+     
+     - Clock is static based on selected offset
+     - No ticking
+
+- Implementation guidance:
+  
+  - Base time = current system time
+  - Offset = slider value (in minutes, multiples of 15)
+  - Display time = base time + offset
+
+---
+
+12. UI CONSISTENCY (STRICT)
+
+- New toggle must match:
+  
+  - Same typography (Poppins)
+  - Same border (2px)
+  - Same flat design
+
+- No:
+  
+  - Animations
+  - Glow
+  - Fancy transitions
+
+- Maintain Bauhaus system:
+  
+  - Clean
+  - Functional
+  - Structured
+
+---
+
+Deliver a fully working update with:
+
+- Seconds toggle (global)
+- Snapped 15-minute slider behavior
+- Correct time freeze during interaction
+- Seamless return to real-time mode

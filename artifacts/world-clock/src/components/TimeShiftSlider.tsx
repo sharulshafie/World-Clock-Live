@@ -4,12 +4,21 @@ import { formatOffset } from "@/hooks/use-settings";
 
 interface TimeShiftSliderProps {
   offsetMinutes: number;
+  isFrozen: boolean;
   onChange: (minutes: number) => void;
+  onDragStart: () => void;
+  onReset: () => void;
 }
 
-export function TimeShiftSlider({ offsetMinutes, onChange }: TimeShiftSliderProps) {
-  const isShifted = offsetMinutes !== 0;
-  const label = formatOffset(offsetMinutes);
+export function TimeShiftSlider({
+  offsetMinutes,
+  isFrozen,
+  onChange,
+  onDragStart,
+  onReset,
+}: TimeShiftSliderProps) {
+  const isShifted = offsetMinutes !== 0 || isFrozen;
+  const label = isFrozen && offsetMinutes === 0 ? "Paused" : formatOffset(offsetMinutes);
 
   return (
     <div className="w-full border-2 border-border bg-card rounded-md p-4 flex flex-col gap-3">
@@ -28,7 +37,7 @@ export function TimeShiftSlider({ offsetMinutes, onChange }: TimeShiftSliderProp
           </span>
           {isShifted && (
             <button
-              onClick={() => onChange(0)}
+              onClick={onReset}
               className="text-[10px] font-bold uppercase tracking-widest border border-border text-muted-foreground px-2 py-0.5 rounded-sm hover:border-primary hover:text-primary transition-colors"
             >
               Reset
@@ -43,6 +52,7 @@ export function TimeShiftSlider({ offsetMinutes, onChange }: TimeShiftSliderProp
         max={720}
         step={15}
         value={offsetMinutes}
+        onPointerDown={onDragStart}
         onChange={(e) => onChange(parseInt(e.target.value, 10))}
         className="world-clock-slider w-full cursor-pointer"
         aria-label="Global time shift"

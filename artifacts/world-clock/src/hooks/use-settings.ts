@@ -4,40 +4,59 @@ export type TimeFormat = "12h" | "24h";
 
 const FORMAT_KEY = "world-clock-format";
 const OFFSET_KEY = "world-clock-offset";
+const SECONDS_KEY = "world-clock-seconds";
 
 export function useSettings() {
   const [timeFormat, setTimeFormat] = useState<TimeFormat>(() => {
     try {
-      const stored = localStorage.getItem(FORMAT_KEY);
-      if (stored === "12h" || stored === "24h") return stored;
+      const s = localStorage.getItem(FORMAT_KEY);
+      if (s === "12h" || s === "24h") return s;
     } catch { /* ignore */ }
     return "24h";
   });
 
   const [offsetMinutes, setOffsetMinutes] = useState<number>(() => {
     try {
-      const stored = localStorage.getItem(OFFSET_KEY);
-      if (stored !== null) {
-        const parsed = parseInt(stored, 10);
-        if (!isNaN(parsed) && parsed >= -720 && parsed <= 720) return parsed;
+      const s = localStorage.getItem(OFFSET_KEY);
+      if (s !== null) {
+        const n = parseInt(s, 10);
+        if (!isNaN(n) && n >= -720 && n <= 720) return n;
       }
     } catch { /* ignore */ }
     return 0;
   });
 
-  useEffect(() => {
-    localStorage.setItem(FORMAT_KEY, timeFormat);
-  }, [timeFormat]);
+  const [showSeconds, setShowSeconds] = useState<boolean>(() => {
+    try {
+      const s = localStorage.getItem(SECONDS_KEY);
+      if (s === "false") return false;
+    } catch { /* ignore */ }
+    return true;
+  });
 
-  useEffect(() => {
-    localStorage.setItem(OFFSET_KEY, String(offsetMinutes));
-  }, [offsetMinutes]);
+  useEffect(() => { localStorage.setItem(FORMAT_KEY, timeFormat); }, [timeFormat]);
+  useEffect(() => { localStorage.setItem(OFFSET_KEY, String(offsetMinutes)); }, [offsetMinutes]);
+  useEffect(() => { localStorage.setItem(SECONDS_KEY, String(showSeconds)); }, [showSeconds]);
 
   const toggleFormat = useCallback(() => {
     setTimeFormat((f) => (f === "24h" ? "12h" : "24h"));
   }, []);
 
-  return { timeFormat, toggleFormat, offsetMinutes, setOffsetMinutes };
+  const toggleSeconds = useCallback(() => {
+    setShowSeconds((s) => !s);
+  }, []);
+
+  return {
+    timeFormat, toggleFormat,
+    offsetMinutes, setOffsetMinutes,
+    showSeconds, toggleSeconds,
+  };
+}
+
+/** Snap a Date to the nearest 15-minute boundary. */
+export function snapToNearest15(date: Date): Date {
+  const STEP_MS = 15 * 60 * 1000;
+  return new Date(Math.round(date.getTime() / STEP_MS) * STEP_MS);
 }
 
 export function formatOffset(minutes: number): string {
