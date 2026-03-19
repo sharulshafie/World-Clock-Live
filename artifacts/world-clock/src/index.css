@@ -66,162 +66,198 @@
   --radius-xl: calc(var(--radius) + 4px);
 }
 
-/* LIGHT MODE — Bauhaus palette */
+/* =====================
+   LIGHT MODE — Bauhaus
+   Primary: Blue #0057FF
+   Background: #F5F5F5
+   ===================== */
 :root {
-  --button-outline: rgba(0,0,0,.10);
-  --badge-outline: rgba(0,0,0,.05);
+  --button-outline: rgba(0,0,0,.12);
+  --badge-outline: rgba(0,0,0,.06);
   --opaque-button-border-intensity: -8;
-  --elevate-1: rgba(0,0,0,.03);
-  --elevate-2: rgba(0,0,0,.08);
+  --elevate-1: rgba(0,0,0,.02);
+  --elevate-2: rgba(0,0,0,.06);
 
-  --background: 0 0% 96%;
-  --foreground: 0 0% 6%;
-  --border: 0 0% 80%;
+  /* Backgrounds */
+  --background: 0 0% 96%;        /* #F5F5F5 */
+  --foreground: 0 0% 5%;         /* near-black */
+
+  /* Cards: white with dark borders */
   --card: 0 0% 100%;
-  --card-foreground: 0 0% 6%;
-  --card-border: 0 0% 80%;
+  --card-foreground: 0 0% 5%;
+  --card-border: 0 0% 12%;
 
+  /* General border: dark for high contrast */
+  --border: 0 0% 15%;
+
+  /* Sidebar */
   --sidebar: 0 0% 96%;
-  --sidebar-foreground: 0 0% 6%;
-  --sidebar-border: 0 0% 80%;
-  --sidebar-primary: 0 80% 50%;
+  --sidebar-foreground: 0 0% 5%;
+  --sidebar-border: 0 0% 15%;
+  --sidebar-primary: 220 100% 50%;
   --sidebar-primary-foreground: 0 0% 100%;
   --sidebar-accent: 45 100% 50%;
-  --sidebar-accent-foreground: 0 0% 6%;
-  --sidebar-ring: 0 80% 50%;
+  --sidebar-accent-foreground: 0 0% 5%;
+  --sidebar-ring: 220 100% 50%;
 
+  /* Popovers */
   --popover: 0 0% 100%;
-  --popover-foreground: 0 0% 6%;
-  --popover-border: 0 0% 80%;
+  --popover-foreground: 0 0% 5%;
+  --popover-border: 0 0% 15%;
 
-  /* Bauhaus Red as primary */
-  --primary: 0 80% 50%;
+  /* PRIMARY: Bauhaus Blue #0057FF */
+  --primary: 220 100% 50%;
   --primary-foreground: 0 0% 100%;
 
-  /* Bauhaus Blue as secondary */
-  --secondary: 220 80% 42%;
+  /* SECONDARY: Bauhaus Red */
+  --secondary: 3 100% 59%;       /* #FF3B30 */
   --secondary-foreground: 0 0% 100%;
 
+  /* Muted surfaces */
   --muted: 0 0% 91%;
-  --muted-foreground: 0 0% 42%;
+  --muted-foreground: 0 0% 38%;
 
-  /* Bauhaus Yellow as accent */
-  --accent: 45 100% 50%;
-  --accent-foreground: 0 0% 6%;
+  /* ACCENT: Bauhaus Yellow */
+  --accent: 45 100% 50%;         /* #FFD60A */
+  --accent-foreground: 0 0% 5%;
 
-  --destructive: 0 80% 50%;
+  /* Destructive */
+  --destructive: 3 100% 59%;
   --destructive-foreground: 0 0% 100%;
 
-  --input: 0 0% 80%;
-  --ring: 0 80% 50%;
+  /* Inputs */
+  --input: 0 0% 82%;
+  --ring: 220 100% 50%;
 
-  --chart-1: 0 80% 50%;
-  --chart-2: 220 80% 42%;
+  /* Charts — Bauhaus palette */
+  --chart-1: 220 100% 50%;
+  --chart-2: 3 100% 59%;
   --chart-3: 45 100% 50%;
-  --chart-4: 0 0% 25%;
-  --chart-5: 0 0% 60%;
+  --chart-4: 0 0% 10%;
+  --chart-5: 0 0% 55%;
 
-  --app-font-sans: 'Inter', 'Helvetica Neue', Arial, sans-serif;
+  /* Fonts */
+  --app-font-sans: 'Poppins', 'Helvetica Neue', Arial, sans-serif;
   --app-font-serif: Georgia, serif;
   --app-font-mono: 'JetBrains Mono', 'Roboto Mono', Menlo, monospace;
   --radius: .375rem;
 
-  --shadow-2xs: 0px 1px 2px 0px rgba(0,0,0,0.06);
-  --shadow-xs: 0px 1px 3px 0px rgba(0,0,0,0.08);
-  --shadow-sm: 0px 1px 3px 0px rgba(0,0,0,0.10), 0px 1px 2px -1px rgba(0,0,0,0.06);
-  --shadow: 0px 2px 4px 0px rgba(0,0,0,0.08), 0px 1px 2px -1px rgba(0,0,0,0.06);
-  --shadow-md: 0px 4px 6px 0px rgba(0,0,0,0.08), 0px 2px 4px -1px rgba(0,0,0,0.06);
-  --shadow-lg: 0px 8px 12px 0px rgba(0,0,0,0.10), 0px 4px 6px -1px rgba(0,0,0,0.06);
-  --shadow-xl: 0px 16px 24px 0px rgba(0,0,0,0.12), 0px 8px 10px -1px rgba(0,0,0,0.06);
-  --shadow-2xl: 0px 24px 40px 0px rgba(0,0,0,0.14);
+  /* Flat — no shadows */
+  --shadow-2xs: none;
+  --shadow-xs: none;
+  --shadow-sm: none;
+  --shadow: none;
+  --shadow-md: none;
+  --shadow-lg: none;
+  --shadow-xl: none;
+  --shadow-2xl: none;
+
   --tracking-normal: 0em;
   --spacing: 0.25rem;
 
   --sidebar-primary-border: hsl(var(--sidebar-primary));
-  --sidebar-primary-border: hsl(from hsl(var(--sidebar-primary)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
   --sidebar-accent-border: hsl(var(--sidebar-accent));
-  --sidebar-accent-border: hsl(from hsl(var(--sidebar-accent)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
   --primary-border: hsl(var(--primary));
-  --primary-border: hsl(from hsl(var(--primary)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
   --secondary-border: hsl(var(--secondary));
-  --secondary-border: hsl(from hsl(var(--secondary)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
   --muted-border: hsl(var(--muted));
-  --muted-border: hsl(from hsl(var(--muted)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
   --accent-border: hsl(var(--accent));
-  --accent-border: hsl(from hsl(var(--accent)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
   --destructive-border: hsl(var(--destructive));
-  --destructive-border: hsl(from hsl(var(--destructive)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
 }
 
-/* DARK MODE — Bauhaus palette */
+/* =====================
+   DARK MODE — Bauhaus
+   Background: #0A0A0A
+   ===================== */
 .dark {
   --button-outline: rgba(255,255,255,.10);
   --badge-outline: rgba(255,255,255,.05);
   --opaque-button-border-intensity: 9;
-  --elevate-1: rgba(255,255,255,.04);
-  --elevate-2: rgba(255,255,255,.09);
+  --elevate-1: rgba(255,255,255,.03);
+  --elevate-2: rgba(255,255,255,.07);
 
-  --background: 0 0% 7%;
-  --foreground: 0 0% 93%;
-  --border: 0 0% 18%;
-  --card: 0 0% 11%;
-  --card-foreground: 0 0% 93%;
-  --card-border: 0 0% 18%;
+  /* Backgrounds */
+  --background: 0 0% 4%;         /* #0A0A0A */
+  --foreground: 0 0% 94%;        /* near-white */
 
-  --sidebar: 0 0% 9%;
-  --sidebar-foreground: 0 0% 93%;
-  --sidebar-border: 0 0% 18%;
-  --sidebar-primary: 0 80% 58%;
+  /* Cards: slightly lighter than background */
+  --card: 0 0% 9%;
+  --card-foreground: 0 0% 94%;
+  --card-border: 0 0% 20%;
+
+  /* General border: subtle gray */
+  --border: 0 0% 20%;
+
+  /* Sidebar */
+  --sidebar: 0 0% 6%;
+  --sidebar-foreground: 0 0% 94%;
+  --sidebar-border: 0 0% 20%;
+  --sidebar-primary: 220 100% 60%;
   --sidebar-primary-foreground: 0 0% 100%;
   --sidebar-accent: 45 100% 55%;
-  --sidebar-accent-foreground: 0 0% 6%;
-  --sidebar-ring: 0 80% 58%;
+  --sidebar-accent-foreground: 0 0% 5%;
+  --sidebar-ring: 220 100% 60%;
 
-  --popover: 0 0% 11%;
-  --popover-foreground: 0 0% 93%;
-  --popover-border: 0 0% 18%;
+  /* Popovers */
+  --popover: 0 0% 9%;
+  --popover-foreground: 0 0% 94%;
+  --popover-border: 0 0% 20%;
 
-  /* Bauhaus Red */
-  --primary: 0 80% 58%;
+  /* PRIMARY: Bauhaus Blue (brighter for dark) */
+  --primary: 220 100% 60%;
   --primary-foreground: 0 0% 100%;
 
-  /* Bauhaus Blue */
-  --secondary: 220 80% 55%;
+  /* SECONDARY: Bauhaus Red */
+  --secondary: 3 100% 59%;
   --secondary-foreground: 0 0% 100%;
 
-  --muted: 0 0% 14%;
-  --muted-foreground: 0 0% 52%;
+  /* Muted */
+  --muted: 0 0% 13%;
+  --muted-foreground: 0 0% 50%;
 
-  /* Bauhaus Yellow */
+  /* ACCENT: Bauhaus Yellow */
   --accent: 45 100% 55%;
-  --accent-foreground: 0 0% 6%;
+  --accent-foreground: 0 0% 5%;
 
-  --destructive: 0 80% 52%;
+  /* Destructive */
+  --destructive: 3 100% 55%;
   --destructive-foreground: 0 0% 100%;
 
+  /* Inputs */
   --input: 0 0% 20%;
-  --ring: 0 80% 58%;
+  --ring: 220 100% 60%;
 
-  --chart-1: 0 80% 58%;
-  --chart-2: 220 80% 55%;
+  /* Charts */
+  --chart-1: 220 100% 60%;
+  --chart-2: 3 100% 59%;
   --chart-3: 45 100% 55%;
   --chart-4: 0 0% 65%;
-  --chart-5: 0 0% 40%;
+  --chart-5: 0 0% 35%;
 
-  --shadow-2xs: 0px 1px 2px 0px rgba(0,0,0,0.35);
-  --shadow-xs: 0px 1px 3px 0px rgba(0,0,0,0.40);
-  --shadow-sm: 0px 1px 3px 0px rgba(0,0,0,0.45), 0px 1px 2px -1px rgba(0,0,0,0.35);
-  --shadow: 0px 2px 4px 0px rgba(0,0,0,0.40), 0px 1px 2px -1px rgba(0,0,0,0.35);
-  --shadow-md: 0px 4px 6px 0px rgba(0,0,0,0.40), 0px 2px 4px -1px rgba(0,0,0,0.35);
-  --shadow-lg: 0px 8px 12px 0px rgba(0,0,0,0.45), 0px 4px 6px -1px rgba(0,0,0,0.35);
-  --shadow-xl: 0px 16px 24px 0px rgba(0,0,0,0.50), 0px 8px 10px -1px rgba(0,0,0,0.35);
-  --shadow-2xl: 0px 24px 40px 0px rgba(0,0,0,0.55);
+  /* Flat — no shadows in dark either */
+  --shadow-2xs: none;
+  --shadow-xs: none;
+  --shadow-sm: none;
+  --shadow: none;
+  --shadow-md: none;
+  --shadow-lg: none;
+  --shadow-xl: none;
+  --shadow-2xl: none;
+
+  --sidebar-primary-border: hsl(var(--sidebar-primary));
+  --sidebar-accent-border: hsl(var(--sidebar-accent));
+  --primary-border: hsl(var(--primary));
+  --secondary-border: hsl(var(--secondary));
+  --muted-border: hsl(var(--muted));
+  --accent-border: hsl(var(--accent));
+  --destructive-border: hsl(var(--destructive));
 }
 
 @layer base {
   * {
     @apply border-border;
+    box-shadow: none !important;
   }
+
   body {
     @apply font-sans antialiased bg-background text-foreground;
   }
@@ -292,8 +328,7 @@
   .border.hover-elevate:not(.no-hover-interaction-elevate)::after,
   .border.active-elevate:not(.no-active-interaction-elevate)::after,
   .border.hover-elevate-2:not(.no-hover-interaction-elevate)::after,
-  .border.active-elevate-2:not(.no-active-interaction-elevate)::after,
-  .border.hover-elevate:not(.no-hover-interaction-elevate)::after {
+  .border.active-elevate-2:not(.no-active-interaction-elevate)::after {
     inset: -1px;
   }
 }

@@ -9,7 +9,7 @@ export function ThemeToggle() {
   return (
     <button
       onClick={toggleTheme}
-      className="fixed top-4 right-4 z-50 flex items-center gap-2 px-3 py-2 rounded-lg border border-border bg-card text-card-foreground font-bold uppercase text-[11px] tracking-widest hover:bg-muted transition-colors shadow-sm"
+      className="fixed top-4 right-4 z-50 flex items-center gap-2 px-3 py-2 rounded-sm border-2 border-border bg-card text-foreground font-semibold uppercase text-[11px] tracking-widest hover:border-primary hover:text-primary transition-colors"
       aria-label="Toggle theme"
     >
       {isDark ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}

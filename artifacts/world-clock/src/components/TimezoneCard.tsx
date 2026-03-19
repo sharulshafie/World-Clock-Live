@@ -3,6 +3,7 @@ import { DateTime } from "luxon";
 import { ClockConfig, TIMEZONES, getCityLabel } from "@/lib/timezones";
 import { cn } from "@/lib/utils";
 import { AnimatePresence, motion } from "framer-motion";
+import { ChevronDown } from "lucide-react";
 
 interface TimezoneCardProps {
   config: ClockConfig;
@@ -24,7 +25,7 @@ export function TimezoneCard({ config, currentTime, onUpdateTimezone }: Timezone
     timeZoneName: "short",
   });
   const abbrParts = abbrFormatter.formatToParts(currentTime);
-  const abbr = abbrParts.find((p) => p.type === "timeZoneName")?.value || dt.offsetNameShort || "";
+  const abbr = abbrParts.find((p) => p.type === "timeZoneName")?.value || "";
 
   const tzDay = dt.startOf("day").toMillis();
   const localDay = localDt.startOf("day").toMillis();
@@ -33,43 +34,48 @@ export function TimezoneCard({ config, currentTime, onUpdateTimezone }: Timezone
   const cityLabel = getCityLabel(config.timezone);
 
   return (
-    <div className="rounded-lg border border-border bg-card text-card-foreground overflow-hidden">
-      <div className="h-1.5 bg-primary" />
-      <div className="p-4 sm:p-5">
+    <div className="rounded-md border-2 border-border bg-card text-card-foreground overflow-hidden">
+      <div className="h-[3px] bg-primary" />
+
+      <div className="p-4">
         <div className="flex items-start justify-between gap-2 mb-3">
-          <div className="min-w-0">
-            <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground truncate">
-              {config.timezone}
+          <div className="min-w-0 flex-1">
+            <div className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground truncate">
+              {config.timezone.replace(/_/g, " ")}
             </div>
-            <div className="text-base font-bold text-foreground mt-0.5 truncate">{cityLabel}</div>
+            <div className="text-sm font-bold text-foreground mt-0.5 truncate">{cityLabel}</div>
           </div>
-          <select
-            value={config.timezone}
-            onChange={(e) => onUpdateTimezone(config.id, e.target.value)}
-            className="text-[11px] bg-muted border border-border text-foreground rounded px-2 py-1 cursor-pointer shrink-0 focus:outline-none focus:ring-1 focus:ring-primary"
-          >
-            {TIMEZONES.map((tz) => (
-              <option key={tz} value={tz} className="bg-card text-foreground">
-                {tz.replace(/_/g, " ")}
-              </option>
-            ))}
-          </select>
+
+          <div className="relative shrink-0">
+            <select
+              value={config.timezone}
+              onChange={(e) => onUpdateTimezone(config.id, e.target.value)}
+              className="appearance-none text-[11px] font-medium bg-muted border-2 border-border text-foreground rounded-sm pl-2 pr-6 py-1 cursor-pointer focus:outline-none focus:border-primary transition-colors"
+            >
+              {TIMEZONES.map((tz) => (
+                <option key={tz} value={tz} className="bg-card text-foreground">
+                  {tz.replace(/_/g, " ")}
+                </option>
+              ))}
+            </select>
+            <ChevronDown className="absolute right-1.5 top-1/2 -translate-y-1/2 w-3 h-3 text-muted-foreground pointer-events-none" />
+          </div>
         </div>
 
-        <div className="font-mono text-3xl sm:text-4xl font-bold tracking-tight text-foreground flex items-baseline">
+        <div className="font-mono text-3xl sm:text-4xl font-bold tracking-tight text-foreground flex items-baseline select-none">
           <span>{hour}</span>
-          <span className="text-primary mx-0.5">:</span>
+          <span className="text-primary mx-0.5 font-light">:</span>
           <span>{minute}</span>
-          <span className="text-muted-foreground mx-0.5">:</span>
+          <span className="text-muted-foreground mx-0.5 font-light">:</span>
           <div className="flex text-muted-foreground">
             <span>{second[0]}</span>
             <AnimatePresence mode="popLayout">
               <motion.span
                 key={second[1]}
-                initial={{ y: -8, opacity: 0 }}
+                initial={{ y: -6, opacity: 0 }}
                 animate={{ y: 0, opacity: 1 }}
-                exit={{ y: 8, opacity: 0 }}
-                transition={{ duration: 0.2 }}
+                exit={{ y: 6, opacity: 0 }}
+                transition={{ duration: 0.15 }}
                 className="inline-block"
               >
                 {second[1]}
@@ -79,13 +85,13 @@ export function TimezoneCard({ config, currentTime, onUpdateTimezone }: Timezone
         </div>
 
         <div className="flex items-center justify-between mt-3">
-          <span className="text-[11px] font-bold bg-primary text-primary-foreground px-2 py-0.5 rounded">
+          <span className="text-[11px] font-bold bg-primary text-primary-foreground px-2 py-0.5 rounded-sm tracking-wide">
             {abbr}
           </span>
           <span
             className={cn(
-              "text-xs font-semibold",
-              dateIsBeforeLocal ? "text-orange-500" : "text-muted-foreground"
+              "text-xs font-medium",
+              dateIsBeforeLocal ? "text-orange-500 font-semibold" : "text-muted-foreground"
             )}
           >
             {dateStr}

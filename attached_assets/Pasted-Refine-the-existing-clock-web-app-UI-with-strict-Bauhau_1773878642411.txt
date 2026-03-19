@@ -1,0 +1,108 @@
+Refine the existing clock web app UI with strict Bauhaus-inspired design rules:
+
+1. TYPOGRAPHY
+
+- Use geometric sans-serif font:
+  - "Poppins" (primary choice)
+- Apply:
+  - Bold for time display
+  - Medium for labels
+  - Light for secondary info
+
+2. CENTER CLOCK (FLAT + DOMINANT)
+
+- Remove ALL effects:
+  - No glow
+  - No gradients
+  - No blur
+  - No shadows
+- Use a flat background only
+- In LIGHT mode:
+  - Time text must be dark (black or near-black)
+- In DARK mode:
+  - Time text must be light (white or near-white)
+- Keep center clock as the strongest visual element
+
+3. GLOBAL DESIGN RULES (STRICT)
+
+- Completely remove:
+  - Glow
+  - Gradient
+  - Blur
+  - Soft shadows
+- Replace with:
+  - Flat surfaces
+  - Strong borders (2px solid)
+- Use clean grid alignment and spacing
+
+4. LIGHT MODE (BAUHAUS STYLE)
+
+- Background:
+  - Neutral off-white (#F5F5F5)
+- Primary accent color:
+  - Bright Bauhaus blue (#0057FF or similar)
+- Use blue for:
+  - Borders
+  - Active states
+  - Highlights
+- Text:
+  - Black / dark gray only
+- Ensure high contrast and readability
+
+5. DARK MODE
+
+- Background:
+  - Deep black (#0A0A0A or similar)
+- Borders:
+  - Subtle but visible (gray or blue)
+- Text:
+  - White / light gray
+- Keep colors minimal and controlled
+
+6. CARD DESIGN (CRITICAL CHANGE)
+
+- Remove soft card styles completely
+- Cards must be:
+  - Flat
+  - Strong bordered (2px)
+  - Minimal rounding (rounded-md max)
+- Optional:
+  - Use white cards in light mode with black/blue borders
+  - Use dark cards in dark mode with subtle borders
+- No elevation effects
+
+7. COLOR SYSTEM (BAUHAUS)
+
+- Use only:
+  - Blue (#0057FF)
+  - Red (#FF3B30)
+  - Yellow (#FFD60A)
+  - Black / White
+- Do NOT introduce random colors
+- Apply colors intentionally, not decoratively
+
+8. DROPDOWN / INPUT FIX
+
+- Replace default browser dropdown styles
+- Style them to match:
+  - Flat design
+  - Same border system
+  - Same font
+
+9. CONSISTENCY
+
+- All components must follow:
+  - Same border thickness
+  - Same spacing system
+  - Same typography scale
+- No mismatched styles
+
+10. FUNCTIONALITY (DO NOT BREAK)
+
+- Keep all existing features:
+  - Real-time updates
+  - Timezone handling
+  - Date logic (orange for past date)
+  - Theme toggle
+
+Deliver a clean, consistent Bauhaus-style UI with strong structure and zero decorative noise.
